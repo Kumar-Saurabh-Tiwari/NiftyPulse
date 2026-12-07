@@ -3,6 +3,9 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Pin } from 'lucide-react';
 import { Header } from '@/components/Header';
+import { AuthDialog } from '@/components/AuthDialog';
+import { AiAnalyzerDialog, type AnalyzerPrefill } from '@/components/AiAnalyzerDialog';
+import { DecisionDesk } from '@/components/DecisionDesk';
 import { TickerTape } from '@/components/TickerTape';
 import { MarketOverviewCard } from '@/components/MarketOverviewCard';
 import { IndexChart } from '@/components/IndexChart';
@@ -17,6 +20,9 @@ import { FundDetails } from '@/components/FundDetails';
 import { useTheme } from '@/hooks/useTheme';
 import { useMarketData, useFormatPrice } from '@/hooks/useMarketData';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useWorkspaceSync } from '@/hooks/useWorkspaceSync';
+import { useAuth } from '@/context/AuthContext';
+import type { WorkspaceResponse } from '@/lib/api';
 import type { IndexData } from '@/lib/types';
 
 const DEFAULT_PINS: string[] = ['NIFTY 50', 'NIFTY BANK'];
@@ -38,8 +44,11 @@ function resolveHeroSymbols(pins: string[]): string[] {
 }
 
 function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, setTheme } = useTheme();
+  const { user, openAuth, logout, updateName, changePassword } = useAuth();
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [analyzerOpen, setAnalyzerOpen] = useState(false);
+  const [analyzerPrefill, setAnalyzerPrefill] = useState<AnalyzerPrefill | null>(null);
   const {
     indices,
     stocks,
@@ -66,6 +75,43 @@ function App() {
   const [reducedMotion, setReducedMotion] = useLocalStorage('niftypulse-reduced-motion', false);
   const chartSectionRef = useRef<HTMLDivElement>(null);
   const watchlistSectionRef = useRef<HTMLDivElement>(null);
+
+  const applyWorkspace = useCallback(
+    (remote: WorkspaceResponse) => {
+      setPins(remote.pins.length ? remote.pins : DEFAULT_PINS);
+      setWatchlist(remote.watchlist.length ? remote.watchlist : DEFAULT_WATCHLIST);
+      setFundPins(remote.fundPins);
+      setCustomFunds(remote.customFunds);
+      setCompactMode(remote.preferences.compactMode);
+      setReducedMotion(remote.preferences.reducedMotion);
+      setAutoRefresh(remote.preferences.autoRefresh);
+      setTheme(remote.preferences.theme);
+    },
+    [setPins, setWatchlist, setFundPins, setCustomFunds, setCompactMode, setReducedMotion, setTheme]
+  );
+
+  const workspaceSnapshot = useMemo(
+    () => ({
+      pins,
+      watchlist,
+      fundPins,
+      customFunds,
+      preferences: {
+        theme,
+        compactMode,
+        reducedMotion,
+        autoRefresh,
+      },
+    }),
+    [pins, watchlist, fundPins, customFunds, theme, compactMode, reducedMotion, autoRefresh]
+  );
+
+  useWorkspaceSync(Boolean(user), workspaceSnapshot, applyWorkspace);
+
+  const openAnalyzer = useCallback((prefill: AnalyzerPrefill | null = null) => {
+    setAnalyzerPrefill(prefill);
+    setAnalyzerOpen(true);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', reducedMotion);
@@ -195,6 +241,20 @@ function App() {
         <Header
           theme={theme}
           onToggleTheme={toggleTheme}
+          user={user}
+          onOpenAuth={openAuth}
+          onLogout={() => {
+            void logout();
+          }}
+          onUpdateName={updateName}
+          onChangePassword={changePassword}
+          onOpenAnalyzer={() => openAnalyzer(null)}
+          onOpenDesk={() =>
+            document.getElementById('decision-desk')?.scrollIntoView({
+              behavior: reducedMotion ? 'auto' : 'smooth',
+              block: 'start',
+            })
+          }
           onOpenSearch={() => setSearchOpen(true)}
           onOpenFunds={() =>
             document.getElementById('your-funds')?.scrollIntoView({
@@ -323,6 +383,15 @@ function App() {
             </>
           )}
 
+          <div className="mt-6">
+            <DecisionDesk
+              activeSymbol={activeSymbol}
+              indices={indices}
+              stocks={stocks}
+              onAnalyze={(prefill) => openAnalyzer(prefill)}
+            />
+          </div>
+
           <footer className="mt-10 border-t border-border/50 pt-6 pb-4 text-center">
             <p className="text-xs text-muted-foreground">
               NiftyPulse ·{' '}
@@ -341,6 +410,14 @@ function App() {
         )}
       </div>
 
+      <AuthDialog />
+      <AiAnalyzerDialog
+        open={analyzerOpen}
+        onClose={() => setAnalyzerOpen(false)}
+        prefill={analyzerPrefill}
+        indices={indices}
+        stocks={stocks}
+      />
       <SearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}

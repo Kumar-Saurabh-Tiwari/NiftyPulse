@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity,
@@ -15,17 +14,23 @@ import {
   UserRound,
   SlidersHorizontal,
   BrainCircuit,
-  Database,
-  LineChart,
-  ShieldCheck,
+  LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ApiError, type AuthUser } from '@/lib/api';
 import type { Theme } from '@/lib/types';
 
 interface HeaderProps {
   theme: Theme;
   onToggleTheme: () => void;
+  user: AuthUser | null;
+  onOpenAuth: () => void;
+  onLogout: () => void;
+  onUpdateName: (name: string) => Promise<void>;
+  onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  onOpenAnalyzer: () => void;
+  onOpenDesk: () => void;
   onOpenSearch: () => void;
   onOpenFunds: () => void;
   fundPins: number[];
@@ -40,6 +45,13 @@ interface HeaderProps {
 export function Header({
   theme,
   onToggleTheme,
+  user,
+  onOpenAuth,
+  onLogout,
+  onUpdateName,
+  onChangePassword,
+  onOpenAnalyzer,
+  onOpenDesk,
   onOpenSearch,
   onOpenFunds,
   fundPins,
@@ -51,7 +63,6 @@ export function Header({
   onToggleReducedMotion,
 }: HeaderProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [analyzerOpen, setAnalyzerOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -86,6 +97,15 @@ export function Header({
             <Button
               variant="ghost"
               size="sm"
+              onClick={onOpenDesk}
+              className="gap-1.5 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground sm:px-3 sm:text-sm"
+            >
+              <BrainCircuit className="h-4 w-4 text-cyan-500" />
+              <span className="hidden sm:inline">Desk</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={onOpenFunds}
               className="gap-1.5 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground sm:px-3 sm:text-sm"
             >
@@ -108,6 +128,15 @@ export function Header({
               <kbd className="hidden rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-block">
                 ⌘K
               </kbd>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={user ? () => setSettingsOpen(true) : onOpenAuth}
+              className="px-3 text-xs font-semibold"
+            >
+              {user ? user.name.split(' ')[0] : 'Sign in'}
             </Button>
 
             <Badge
@@ -199,7 +228,7 @@ export function Header({
                 </span>
                 <div>
                   <p className="font-display text-base font-bold">Personalize NiftyPulse</p>
-                  <p className="text-[10px] text-muted-foreground">Your preferences are saved on this device.</p>
+                  <p className="text-[10px] text-muted-foreground">{user ? 'Synced to your NiftyPulse account.' : 'Sign in to keep this desk on every device.'}</p>
                 </div>
                 </div>
                 <button type="button" aria-label="Close settings" onClick={() => setSettingsOpen(false)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground">
@@ -209,16 +238,20 @@ export function Header({
               <div className="relative z-10 flex-1 space-y-5 overflow-y-auto p-5">
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Account</p>
-                <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-sky-500 text-white">
-                    <UserRound className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold">Guest profile</p>
-                    <p className="text-[10px] text-muted-foreground">Sign in to sync your preferences</p>
-                  </div>
-                  <Badge variant="outline" className="text-[9px]">Soon</Badge>
-                </div>
+                {user ? (
+                  <AccountPanel key={user.id} user={user} onLogout={onLogout} onUpdateName={onUpdateName} onChangePassword={onChangePassword} />
+                ) : (
+                  <button type="button" onClick={() => { setSettingsOpen(false); onOpenAuth(); }} className="flex w-full items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 text-left">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-sky-500 text-white">
+                      <UserRound className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold">Guest profile</span>
+                      <span className="block text-[10px] text-muted-foreground">Sign in to sync your watchlist and journal</span>
+                    </span>
+                    <Badge variant="outline" className="text-[9px]">Sign in</Badge>
+                  </button>
+                )}
                 </section>
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Dashboard</p>
@@ -228,18 +261,17 @@ export function Header({
                 </section>
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Alerts</p>
-                <ComingSoonRow icon={<Bell className="h-4 w-4 text-violet-500" />} label="Notifications" description="Get alerts for market and fund movements" />
-                <ComingSoonRow icon={<Bell className="h-4 w-4 text-rose-500" />} label="Price alerts" description="Set custom alerts for your watchlist" />
+                <ActionRow icon={<Bell className="h-4 w-4 text-violet-500" />} label="Price alerts" description="Checked while this dashboard is open" onClick={() => { setSettingsOpen(false); onOpenDesk(); }} />
                 </section>
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Intelligence</p>
-                <ComingSoonRow
+                <ActionRow
                   icon={<BrainCircuit className="h-4 w-4 text-cyan-500" />}
                   label="AI Market Analyzer"
-                  description="Understand trends, risks, and market momentum"
+                  description="Stress-test a buy or sell against the live snapshot"
                   onClick={() => {
                     setSettingsOpen(false);
-                    setAnalyzerOpen(true);
+                    onOpenAnalyzer();
                   }}
                 />
                 </section>
@@ -259,65 +291,6 @@ export function Header({
         )}
       </AnimatePresence>
 
-      {createPortal(
-        <AnimatePresence>
-          {analyzerOpen && (
-          <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 px-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setAnalyzerOpen(false)}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="ai-analyzer-title"
-              className="glass-card relative w-full max-w-lg overflow-hidden rounded-2xl border border-cyan-400/25 p-5 shadow-2xl sm:p-6"
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.96 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <button
-                type="button"
-                aria-label="Close AI Market Analyzer information"
-                onClick={() => setAnalyzerOpen(false)}
-                className="absolute right-4 top-4 rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <div className="mb-5 flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-500">
-                  <BrainCircuit className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2 id="ai-analyzer-title" className="font-display text-lg font-bold">AI Market Analyzer</h2>
-                  <p className="text-xs text-muted-foreground">A research assistant for your market dashboard</p>
-                </div>
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                This upcoming feature will explain market movements using your live dashboard data. It will provide context, not promises or guaranteed predictions.
-              </p>
-              <div className="mt-5 grid gap-2">
-                <AnalyzerStep icon={<Database className="h-4 w-4 text-emerald-500" />} title="Collect" text="Reads index, stock, sector, watchlist, and fund signals already available in NiftyPulse." />
-                <AnalyzerStep icon={<LineChart className="h-4 w-4 text-sky-500" />} title="Analyze" text="Combines trend, momentum, volatility, and breadth into an understandable summary." />
-                <AnalyzerStep icon={<ShieldCheck className="h-4 w-4 text-amber-500" />} title="Explain" text="Highlights supporting evidence, risks, and alternative scenarios before you decide." />
-              </div>
-              <div className="mt-5 flex items-center justify-between rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3 py-2.5">
-                <span className="text-xs font-semibold">Availability</span>
-                <Badge variant="outline" className="border-cyan-400/30 text-cyan-500">Coming soon</Badge>
-              </div>
-              <p className="mt-4 text-[10px] leading-relaxed text-muted-foreground">
-                It will never place trades automatically. Analysis will be informational only and should be checked against reliable sources.
-              </p>
-            </motion.div>
-          </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
     </header>
   );
 }
@@ -344,7 +317,110 @@ function SettingRow({
   );
 }
 
-function ComingSoonRow({
+function AccountPanel({
+  user,
+  onLogout,
+  onUpdateName,
+  onChangePassword,
+}: {
+  user: AuthUser;
+  onLogout: () => void;
+  onUpdateName: (name: string) => Promise<void>;
+  onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+}) {
+  const [name, setName] = useState(user.name);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [pending, setPending] = useState(false);
+
+  const saveName = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setNotice('');
+    setPending(true);
+    try {
+      await onUpdateName(name.trim());
+      setNotice('Name updated.');
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : 'Could not update your name.');
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const savePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setNotice('');
+    setPending(true);
+    try {
+      await onChangePassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setNotice('Password changed.');
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : 'Could not change your password.');
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-3">
+      <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+      <form onSubmit={saveName} className="flex gap-2">
+        <input
+          aria-label="Account name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+          minLength={2}
+          maxLength={60}
+          className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 py-2 text-xs"
+        />
+        <button type="submit" disabled={pending} className="rounded-lg border border-border px-3 text-xs font-semibold disabled:opacity-60">
+          Save name
+        </button>
+      </form>
+      <form onSubmit={savePassword} className="space-y-2 border-t border-border/60 pt-3">
+        <input
+          type="password"
+          aria-label="Current password"
+          autoComplete="current-password"
+          placeholder="Current password"
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+          required
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs"
+        />
+        <input
+          type="password"
+          aria-label="New password"
+          autoComplete="new-password"
+          placeholder="New password (at least 8 characters)"
+          value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)}
+          required
+          minLength={8}
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs"
+        />
+        <button type="submit" disabled={pending} className="w-full rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-60">
+          Change password
+        </button>
+      </form>
+      {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
+      {notice && <p role="status" className="text-xs text-emerald-600">{notice}</p>}
+      <button type="button" onClick={onLogout} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-500/10">
+        <LogOut className="h-4 w-4" />
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+function ActionRow({
   icon,
   label,
   description,
@@ -353,48 +429,16 @@ function ComingSoonRow({
   icon: React.ReactNode;
   label: string;
   description: string;
-  onClick?: () => void;
+  onClick: () => void;
 }) {
-  const content = (
-    <>
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 text-left transition hover:border-emerald-500/30">
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-background">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold">{label}</span>
         <span className="block text-[10px] text-muted-foreground">{description}</span>
       </span>
-      <Badge variant="outline" className="shrink-0 text-[9px]">Coming soon</Badge>
-    </>
-  );
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3 text-left opacity-80 transition hover:border-cyan-400/40 hover:bg-cyan-400/5 hover:opacity-100">
-        {content}
-      </button>
-    );
-  }
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3 opacity-80">
-      {content}
-    </div>
+    </button>
   );
 }
 
-function AnalyzerStep({
-  icon,
-  title,
-  text,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-}) {
-  return (
-    <div className="flex gap-3 rounded-xl border border-border/60 bg-muted/20 p-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background">{icon}</span>
-      <div>
-        <p className="text-xs font-semibold">{title}</p>
-        <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">{text}</p>
-      </div>
-    </div>
-  );
-}

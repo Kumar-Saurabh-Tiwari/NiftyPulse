@@ -24,6 +24,7 @@ function applyThemeClass(theme: Theme) {
 export function useTheme(): {
   theme: Theme;
   toggleTheme: () => void;
+  setTheme: (theme: Theme) => void;
 } {
   const [theme, setTheme] = useState<Theme>(readStoredTheme);
 
@@ -40,5 +41,5 @@ export function useTheme(): {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  return { theme, toggleTheme };
+  return { theme, toggleTheme, setTheme };
 }
