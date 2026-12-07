@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Activity, Eye, EyeOff, ShieldCheck, X } from 'lucide-react';
+import { Activity, Eye, EyeOff, LoaderCircle, ShieldCheck, X } from 'lucide-react';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 
@@ -110,7 +110,7 @@ export function AuthDialog() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="auth-title"
-            className="grid w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-background shadow-2xl md:grid-cols-[0.9fr_1.1fr]"
+            className="grid max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-background shadow-2xl md:grid-cols-[0.9fr_1.1fr]"
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -166,7 +166,7 @@ export function AuthDialog() {
                 </div>
               )}
 
-              <form onSubmit={submit} className="mt-5 space-y-3">
+              <form onSubmit={submit} aria-busy={pending} className="mt-5 space-y-3">
                 {screen === 'register' && (
                   <label className="block text-xs font-semibold">
                     Name
@@ -200,11 +200,11 @@ export function AuthDialog() {
                   <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} required className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 font-mono text-lg tracking-[0.35em] outline-none ring-emerald-500/40 focus:ring-2" />
                 </label>
                 )}
-                {error && <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600">{error}</p>}
+                {error && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600">{error}</p>}
                 {notice && <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700">{notice}</p>}
-                <button type="submit" disabled={pending} className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60">
+                <button type="submit" disabled={pending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-emerald-500 disabled:cursor-wait disabled:opacity-60">
                 {pending
-                  ? 'Please wait…'
+                  ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />Please wait…</>
                   : screen === 'register'
                     ? 'Create account'
                     : screen === 'verify-email'

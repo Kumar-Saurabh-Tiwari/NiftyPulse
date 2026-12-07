@@ -116,6 +116,7 @@ body {
       color 0.35s ease;
   }
 
+  .reduce-motion,
   .reduce-motion *,
   .reduce-motion *::before,
   .reduce-motion *::after {
@@ -142,10 +143,7 @@ body {
         var(--gradient-c) 68%,
         var(--gradient-d) 100%
       );
-    background-size: 100% 100%, 100% 100%, 100% 100%, 220% 220%;
-    animation: soft-gradient-drift 28s ease-in-out infinite;
     transition:
-      background 0.5s ease,
       color 0.35s ease;
   }
 
@@ -161,7 +159,6 @@ body {
         var(--gradient-c) 70%,
         var(--gradient-d) 100%
       );
-    background-size: 100% 100%, 100% 100%, 100% 100%, 220% 220%;
   }
 
   .glass-card {
@@ -280,25 +277,6 @@ body {
   }
 }
 
-@keyframes soft-gradient-drift {
-  0%,
-  100% {
-    background-position:
-      0% 0%,
-      0% 0%,
-      0% 0%,
-      0% 40%;
-  }
-
-  50% {
-    background-position:
-      0% 0%,
-      0% 0%,
-      0% 0%,
-      100% 60%;
-  }
-}
-
 @keyframes liquid-orb-drift {
   0%,
   100% {
@@ -367,15 +345,7 @@ body {
   }
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
+
 
 .animate-ticker {
   animation: ticker-scroll 60s linear infinite;
@@ -403,10 +373,6 @@ body {
 
 .animate-fade-up {
   animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-float {
-  animation: float 7s ease-in-out infinite;
 }
 
 .gradient-text-bull {
@@ -455,20 +421,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell,
-  .animate-ticker,
-  .animate-fade-up,
-  .animate-float,
-  .flash-bull,
-  .flash-bear,
-  .pulse-bull,
-  .pulse-bear {
-    animation: none !important;
-  }
-
-  .glass-card,
-  body,
-  .app-shell {
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
