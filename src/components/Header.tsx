@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { api, ApiError, type AuthUser, type EmailPreferences } from '@/lib/api';
+import { BrowserPushPanel } from '@/components/BrowserPushPanel';
 import type { Theme } from '@/lib/types';
 
 interface HeaderProps {
@@ -27,7 +28,10 @@ interface HeaderProps {
   user: AuthUser | null;
   onOpenAuth: () => void;
   onLogout: () => void;
-  onUpdateName: (name: string) => Promise<void>;
+  onUpdateProfile: (
+    name: string,
+    investingExperience: AuthUser['investingExperience']
+  ) => Promise<void>;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   onOpenAnalyzer: () => void;
   onOpenDesk: () => void;
@@ -42,13 +46,15 @@ interface HeaderProps {
   onToggleReducedMotion: () => void;
 }
 
+type InvestingExperience = Exclude<AuthUser['investingExperience'], null>;
+
 export function Header({
   theme,
   onToggleTheme,
   user,
   onOpenAuth,
   onLogout,
-  onUpdateName,
+  onUpdateProfile,
   onChangePassword,
   onOpenAnalyzer,
   onOpenDesk,
@@ -239,7 +245,7 @@ export function Header({
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Account</p>
                 {user ? (
-                  <AccountPanel key={user.id} user={user} onLogout={onLogout} onUpdateName={onUpdateName} onChangePassword={onChangePassword} />
+                  <AccountPanel key={user.id} user={user} onLogout={onLogout} onUpdateProfile={onUpdateProfile} onChangePassword={onChangePassword} />
                 ) : (
                   <button type="button" onClick={() => { setSettingsOpen(false); onOpenAuth(); }} className="flex w-full items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 text-left">
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-sky-500 text-white">
@@ -263,6 +269,7 @@ export function Header({
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Alerts</p>
                 <ActionRow icon={<Bell className="h-4 w-4 text-violet-500" />} label="Price alerts" description="Create price levels in your decision desk" onClick={() => { setSettingsOpen(false); onOpenDesk(); }} />
                 <EmailPreferencePanel user={user} onOpenAuth={onOpenAuth} />
+                <BrowserPushPanel user={user} onOpenAuth={onOpenAuth} />
                 </section>
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Intelligence</p>
@@ -321,31 +328,37 @@ function SettingRow({
 function AccountPanel({
   user,
   onLogout,
-  onUpdateName,
+  onUpdateProfile,
   onChangePassword,
 }: {
   user: AuthUser;
   onLogout: () => void;
-  onUpdateName: (name: string) => Promise<void>;
+  onUpdateProfile: (
+    name: string,
+    investingExperience: AuthUser['investingExperience']
+  ) => Promise<void>;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }) {
   const [name, setName] = useState(user.name);
+  const [investingExperience, setInvestingExperience] = useState<InvestingExperience | ''>(
+    user.investingExperience ?? ''
+  );
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState(false);
 
-  const saveName = async (event: React.FormEvent) => {
+  const saveProfile = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
     setNotice('');
     setPending(true);
     try {
-      await onUpdateName(name.trim());
-      setNotice('Name updated.');
+      await onUpdateProfile(name.trim(), investingExperience || null);
+      setNotice('Profile updated.');
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Could not update your name.');
+      setError(caught instanceof ApiError ? caught.message : 'Could not update your profile.');
     } finally {
       setPending(false);
     }
@@ -370,19 +383,45 @@ function AccountPanel({
 
   return (
     <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-3">
-      <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-      <form onSubmit={saveName} className="flex gap-2">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-sky-500 font-display text-sm font-bold text-white">
+          {user.name.trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold">{user.name}</p>
+          <p className="truncate text-[10px] text-muted-foreground">{user.email}</p>
+        </div>
+      </div>
+      <form onSubmit={saveProfile} className="space-y-2">
+        <label className="block text-[10px] font-semibold text-muted-foreground">
+          Display name
         <input
-          aria-label="Account name"
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
           minLength={2}
           maxLength={60}
-          className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 py-2 text-xs"
+          className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground"
         />
-        <button type="submit" disabled={pending} className="rounded-lg border border-border px-3 text-xs font-semibold disabled:opacity-60">
-          Save name
+        </label>
+        <label className="block text-[10px] font-semibold text-muted-foreground">
+          Investing experience <span className="font-normal">(optional)</span>
+          <select
+            value={investingExperience}
+            onChange={(event) => setInvestingExperience(event.target.value as InvestingExperience | '')}
+            className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground"
+          >
+            <option value="">Not set</option>
+            <option value="beginner">New to investing</option>
+            <option value="intermediate">Some experience</option>
+            <option value="advanced">Experienced</option>
+          </select>
+        </label>
+        <p className="text-[10px] leading-relaxed text-muted-foreground">
+          Used to tailor AI explanations. It is not a measure of suitability or financial advice.
+        </p>
+        <button type="submit" disabled={pending} className="w-full rounded-lg border border-border px-3 py-2 text-xs font-semibold transition-colors hover:border-emerald-500/40 disabled:opacity-60">
+          {pending ? 'Saving…' : 'Save profile'}
         </button>
       </form>
       <form onSubmit={savePassword} className="space-y-2 border-t border-border/60 pt-3">
@@ -463,6 +502,7 @@ function EmailPreferencePanel({
       setError('');
       return;
     }
+
     let cancelled = false;
     setLoading(true);
     api<{ preferences: EmailPreferences; emailConfigured: boolean }>('/api/notifications/preferences')

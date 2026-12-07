@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, clearSession, getAccessToken, getRefreshToken, type AuthUser } from '@/lib/api';
+import { removeCurrentBrowserPush } from '@/lib/browserPush';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -14,7 +15,7 @@ interface AuthContextValue {
   requestLoginOtp: (email: string) => Promise<void>;
   verifyLoginOtp: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
-  updateName: (name: string) => Promise<void>;
+  updateProfile: (name: string, investingExperience: AuthUser['investingExperience']) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
@@ -102,6 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
+      await removeCurrentBrowserPush();
+    } catch {
+      /* Browser sign-out still unsubscribes locally if the API is unreachable. */
+    }
+    try {
       await api('/api/auth/logout', {
         method: 'POST',
         body: JSON.stringify({ refreshToken: getRefreshToken() }),
@@ -113,10 +119,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const updateName = useCallback(async (name: string) => {
+  const updateProfile = useCallback(async (name: string, investingExperience: AuthUser['investingExperience']) => {
     const result = await api<{ user: AuthUser }>('/api/auth/me', {
       method: 'PATCH',
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, investingExperience }),
     });
     setUser(result.user);
   }, []);
@@ -143,10 +149,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requestLoginOtp,
       verifyLoginOtp,
       logout,
-      updateName,
+      updateProfile,
       changePassword,
     }),
-    [user, ready, authOpen, login, register, verifyEmail, resendVerification, requestLoginOtp, verifyLoginOtp, logout, updateName, changePassword]
+    [user, ready, authOpen, login, register, verifyEmail, resendVerification, requestLoginOtp, verifyLoginOtp, logout, updateProfile, changePassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

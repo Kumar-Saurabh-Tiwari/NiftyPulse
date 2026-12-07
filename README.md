@@ -18,6 +18,8 @@ configuration, development, production considerations, and limitations.
 - Registration with email verification, password login, and passwordless
   one-time-code sign-in
 - Account settings for profile, password, and email notification interests
+- Editable display name and optional investing-experience profile used to
+  tailor AI explanations
 - MongoDB-backed workspace preferences, trade journal, and price alerts
 - AI-assisted explanation of buy/sell ideas with analysis history; output is
   informational and not a trade recommendation
@@ -70,14 +72,27 @@ The frontend uses the Express API for authentication and user-specific data:
 - Journal and alerts: create and manage trade notes and price thresholds
 - Email interests: configure price-trigger emails, weekday market/watchlist
   digests, and pinned-fund NAV updates
+- Browser push: enable or disable price-alert popups for this account and
+  choose push delivery per saved alert
 - AI: request an analysis and view saved analysis history
 
 Price-trigger checks rely on fresh quote updates while the dashboard is open;
-they are not continuous server-side monitoring. Market and fund emails are
-sent by the backend's weekday digest job. Email requires valid Brevo settings,
-a verified sender, and authorization of the backend's public outbound IP when
-Brevo IP restrictions are enabled. A private address such as `192.168.x.x`
-cannot authorize a server with Brevo.
+the backend also checks active alerts every five minutes during NSE market
+hours and can send Web Push through the registered service worker while this
+tab is closed. Push requires a signed-in account, browser permission, HTTPS
+(localhost is allowed for development), and backend VAPID configuration.
+Browser/OS background policies, device connectivity, and Yahoo Finance delays
+can affect delivery. Users can disable push globally in **Settings → Alerts**
+or turn it off on an individual alert. Market and fund emails are sent by the
+backend's weekday digest job. Email requires valid Brevo settings, a verified
+sender, and authorization of the backend's public outbound IP when Brevo IP
+restrictions are enabled. A private address such as `192.168.x.x` cannot
+authorize a server with Brevo.
+
+The optional investing-experience profile (new, some experience, or
+experienced) is editable in account settings and only changes the level of
+explanation in AI analysis; it is not used to assess suitability or provide
+financial advice.
 
 Market quotes, news, and fund data may be fetched from third-party providers
 by the frontend. Provider delays, stale values, throttling, or outages can
@@ -108,6 +123,11 @@ services. Configure production server-side routes or a reverse proxy for
 Yahoo Finance, news, and fund data as needed; do not expose private provider
 keys in browser code. The backend's [Render configuration](../NiftyPluse-Backend/render.yaml)
 deploys the API and a separate weekday email-digest cron, not the frontend.
+The same Render configuration also includes a five-minute price-alert cron.
+Deploy the frontend over HTTPS so browsers can register the service worker and
+receive Web Push. Set matching VAPID public/private keys and a contact subject
+in the backend API and price-alert cron environment; the private key must
+never be exposed to this frontend.
 
 ## Product and system limitations
 

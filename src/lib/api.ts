@@ -40,6 +40,7 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  investingExperience: 'beginner' | 'intermediate' | 'advanced' | null;
   createdAt?: string;
 }
 
@@ -87,10 +88,12 @@ export interface PriceAlert {
   targetPrice: number;
   note: string;
   notifyByEmail: boolean;
+  notifyByPush: boolean;
   active: boolean;
   triggeredAt: string | null;
   triggerPrice: number | null;
   emailDeliveryStatus: 'pending' | 'sent' | 'failed' | 'skipped';
+  pushDeliveryStatus: 'pending' | 'sent' | 'partial' | 'failed' | 'skipped';
   createdAt: string;
 }
 

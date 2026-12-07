@@ -1,8 +1,8 @@
 {
   "planHash": "ec59ccf37a2457bc62f638060e67e3da856c84b0f1bc0ec58a4ecf7c04b8fbdc",
   "phase": "standalone",
-  "recordedAtUtc": "2026-12-07T18:36:41.3588849Z",
-  "retryCount": 0,
+  "recordedAtUtc": "2026-12-07T19:14:07.9749468Z",
+  "retryCount": 3,
   "resetBaseline": false,
   "complete": true,
   "result": {
@@ -19,8 +19,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 0,
-        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 build\r\n\u003E tsc -b \u0026\u0026 vite build\r\n\r\n\u001B[36mvite v5.4.8 \u001B[32mbuilding for production...\u001B[36m\u001B[39m\r\ntransforming...\r\nBrowserslist: caniuse-lite is outdated. Please run:\r\n  npx update-browserslist-db@latest\r\n  Why you should do it regularly: https://github.com/browserslist/update-db#readme\r\n\u001B[32m\u2713\u001B[39m 2817 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                        \u001B[39m\u001B[1m\u001B[2m  2.97 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.94 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/index-DNuC3qBi.css         \u001B[39m\u001B[1m\u001B[2m 77.26 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  14.09 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/ui-primitives-OPKdjDu3.js  \u001B[39m\u001B[1m\u001B[2m  1.47 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.71 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/react-vendor-wpXbf5jk.js   \u001B[39m\u001B[1m\u001B[2m141.00 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  45.31 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/motion-DgTuCCJV.js         \u001B[39m\u001B[1m\u001B[2m152.29 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  52.03 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/index-Bizyu0dy.js          \u001B[39m\u001B[1m\u001B[2m167.41 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  43.95 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/charts-DNhMj4HH.js         \u001B[39m\u001B[1m\u001B[2m408.25 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 110.12 kB\u001B[22m\r\n\u001B[32m\u2713 built in 3.88s\u001B[39m\r\n",
-        "durationMs": 7965
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 build\r\n\u003E tsc -b \u0026\u0026 vite build\r\n\r\n\u001B[36mvite v5.4.8 \u001B[32mbuilding for production...\u001B[36m\u001B[39m\r\ntransforming...\r\nBrowserslist: caniuse-lite is outdated. Please run:\r\n  npx update-browserslist-db@latest\r\n  Why you should do it regularly: https://github.com/browserslist/update-db#readme\r\n\u001B[32m\u2713\u001B[39m 2819 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                        \u001B[39m\u001B[1m\u001B[2m  2.97 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.94 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/index-DKMVu-qQ.css         \u001B[39m\u001B[1m\u001B[2m 76.40 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  13.91 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/ui-primitives-yRzpWpiF.js  \u001B[39m\u001B[1m\u001B[2m  1.47 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.71 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/react-vendor-wpXbf5jk.js   \u001B[39m\u001B[1m\u001B[2m141.00 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  45.31 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/motion-FNu8Twsh.js         \u001B[39m\u001B[1m\u001B[2m152.61 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  52.12 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/index-uzEJQ5j5.js          \u001B[39m\u001B[1m\u001B[2m174.60 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  45.43 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/charts-DNhMj4HH.js         \u001B[39m\u001B[1m\u001B[2m408.25 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 110.12 kB\u001B[22m\r\n\u001B[32m\u2713 built in 3.96s\u001B[39m\r\n",
+        "durationMs": 7941
       },
       {
         "name": "tests-pass",
@@ -31,8 +31,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 0,
-        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 test\r\n\u003E node --test\r\n\r\n\u2139 tests 0\r\n\u2139 suites 0\r\n\u2139 pass 0\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 21.4528\r\n",
-        "durationMs": 516,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 test\r\n\u003E node --test\r\n\r\n\u2139 tests 0\r\n\u2139 suites 0\r\n\u2139 pass 0\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 22.0658\r\n",
+        "durationMs": 432,
         "testResults": {
           "testFramework": "unknown",
           "runnerDetectedFrom": "none",
@@ -52,8 +52,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 1,
-        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 lint\r\n\u003E eslint .\r\n\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\TradeIdeas.tsx\r\n   24:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components            react-refresh/only-export-components\r\n  300:6   warning  React Hook useEffect has a missing dependency: \u0027pinnedFunds\u0027. Either include it or remove the dependency array                            react-hooks/exhaustive-deps\r\n  300:7   warning  React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked  react-hooks/exhaustive-deps\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\badge.tsx\r\n  36:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\button.tsx\r\n  57:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\command.tsx\r\n  24:11  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\form.tsx\r\n  169:3  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\input.tsx\r\n  5:18  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\navigation-menu.tsx\r\n  119:3  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\textarea.tsx\r\n  5:18  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\toggle.tsx\r\n  43:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\context\\AuthContext.tsx\r\n  155:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\hooks\\use-toast.ts\r\n  15:7  error  \u0027actionTypes\u0027 is assigned a value but only used as a type  @typescript-eslint/no-unused-vars\r\n\r\n\u2716 13 problems (4 errors, 9 warnings)\r\n\r\n",
-        "durationMs": 2260
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 lint\r\n\u003E eslint .\r\n\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\TradeIdeas.tsx\r\n   24:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components            react-refresh/only-export-components\r\n  300:6   warning  React Hook useEffect has a missing dependency: \u0027pinnedFunds\u0027. Either include it or remove the dependency array                            react-hooks/exhaustive-deps\r\n  300:7   warning  React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked  react-hooks/exhaustive-deps\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\badge.tsx\r\n  36:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\button.tsx\r\n  57:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\command.tsx\r\n  24:11  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\form.tsx\r\n  169:3  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\input.tsx\r\n  5:18  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\navigation-menu.tsx\r\n  119:3  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\textarea.tsx\r\n  5:18  error  An interface declaring no members is equivalent to its supertype  @typescript-eslint/no-empty-object-type\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\components\\ui\\toggle.tsx\r\n  43:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\context\\AuthContext.tsx\r\n  161:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\nD:\\Nifty-FSD\\NiftyPulse-Frontend\\src\\hooks\\use-toast.ts\r\n  15:7  error  \u0027actionTypes\u0027 is assigned a value but only used as a type  @typescript-eslint/no-unused-vars\r\n\r\n\u2716 13 problems (4 errors, 9 warnings)\r\n\r\n",
+        "durationMs": 2309
       },
       {
         "name": "home-route",
@@ -65,7 +65,7 @@
         "skippedReason": null,
         "exitCode": null,
         "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003E\nimport RefreshRuntime from \u0022/@react-refresh\u0022\nRefreshRuntime.injectIntoGlobalHook(window)\nwindow.$RefreshReg$ = () =\u003E {}\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type\nwindow.__vite_plugin_react_preamble_installed__ = true\n\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/niftypulse-icon.svg\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Ctitle\u003ENiftyPulse Financial Dashboard\u003C/title\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022Follow Indian market indices and stocks with live quotes, interactive charts, market breadth, and a customizable watchlist.\u0022\r\n    /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#071711\u0022 /\u003E\r\n    \u003Clink rel=\u0022canonical\u0022 href=\u0022https://nifty-pulse-seven.vercel.app/\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:url\u0022 content=\u0022https://nifty-pulse-seven.vercel.app/\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:site_name\u0022 content=\u0022NiftyPulse\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:title\u0022 content=\u0022NiftyPulse \u2014 Indian Markets Live\u0022 /\u003E\r\n    \u003Cmeta\r\n      property=\u0022og:description\u0022\r\n      content=\u0022Live Indian market quotes, interactive charts, and a watchlist in one polished dashboard.\u0022\r\n    /\u003E\r\n    \u003Cmeta\r\n      property=\u0022og:image\u0022\r\n      content=\u0022https://nifty-pulse-seven.vercel.app/niftypulse-preview.png\u0022\r\n    /\u003E\r\n    \u003Cmeta property=\u0022og:image:width\u0022 content=\u00221200\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image:height\u0022 content=\u0022630\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image:type\u0022 content=\u0022image/png\u0022 /\u003E\r\n    \u003Cmeta property=\u0022og:image:alt\u0022 content=\u0022NiftyPulse Indian Markets Live dashboard preview\u0022 /\u003E\r\n    \u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary_large_image\u0022 /\u003E\r\n    \u003Cmeta name=\u0022twitter:title\u0022 content=\u0022NiftyPulse \u2014 Indian Markets Live\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022twitter:description\u0022\r\n      content=\u0022Live Indian market quotes, interactive charts, and a watchlist in one polished dashboard.\u0022\r\n    /\u003E\r\n    \u003Cmeta\r\n      name=\u0022twitter:image\u0022\r\n      content=\u0022https://nifty-pulse-seven.vercel.app/niftypulse-preview.png\u0022\r\n    /\u003E\r\n    \u003Cmeta name=\u0022twitter:image:alt\u0022 content=\u0022NiftyPulse Indian Markets Live dashboard preview\u0022 /\u003E\r\n    \u003Cscript\u003E\r\n      (function () {\r\n        try {\r\n          var t = localStorage.getItem(\u0027niftypulse-theme\u0027);\r\n          if (t !== \u0027light\u0027 \u0026\u0026 t !== \u0027dark\u0027) t = \u0027light\u0027;\r\n          document.documentElement.classList.toggle(\u0027dark\u0027, t === \u0027dark\u0027);\r\n          document.documentElement.style.colorScheme = t;\r\n        } catch (e) {\r\n          document.documentElement.classList.remove(\u0027dark\u0027);\r\n          document.documentElement.style.colorScheme = \u0027light\u0027;\r\n        }\r\n      })();\r\n    \u003C/script\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E vite-react-typescript-starter@0.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 5174 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v5.4.8\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m157\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5174\u001B[22m/\u001B[39m\r\n",
-        "durationMs": 1042
+        "durationMs": 1056
       }
     ],
     "executions": [
@@ -86,10 +86,10 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.7.0",
         "cleanup": {
-          "RootProcessId": 16588,
+          "RootProcessId": 11908,
           "Completed": true,
           "ProcessesObserved": 11,
-          "ProcessesTerminated": 0,
+          "ProcessesTerminated": 1,
           "Failure": null
         }
       },
@@ -109,7 +109,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.7.0",
         "cleanup": {
-          "RootProcessId": 31576,
+          "RootProcessId": 20964,
           "Completed": true,
           "ProcessesObserved": 7,
           "ProcessesTerminated": 1,
@@ -133,7 +133,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.7.0",
         "cleanup": {
-          "RootProcessId": 27504,
+          "RootProcessId": 18492,
           "Completed": true,
           "ProcessesObserved": 7,
           "ProcessesTerminated": 1,
@@ -163,7 +163,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.7.0",
         "cleanup": {
-          "RootProcessId": 21528,
+          "RootProcessId": 28620,
           "Completed": true,
           "ProcessesObserved": 10,
           "ProcessesTerminated": 6,

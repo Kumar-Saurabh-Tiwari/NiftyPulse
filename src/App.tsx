@@ -45,7 +45,7 @@ function resolveHeroSymbols(pins: string[]): string[] {
 
 function App() {
   const { theme, toggleTheme, setTheme } = useTheme();
-  const { user, openAuth, logout, updateName, changePassword } = useAuth();
+  const { user, openAuth, logout, updateProfile, changePassword } = useAuth();
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [analyzerOpen, setAnalyzerOpen] = useState(false);
   const [analyzerPrefill, setAnalyzerPrefill] = useState<AnalyzerPrefill | null>(null);
@@ -235,7 +235,7 @@ function App() {
           onLogout={() => {
             void logout();
           }}
-          onUpdateName={updateName}
+          onUpdateProfile={updateProfile}
           onChangePassword={changePassword}
           onOpenAnalyzer={() => openAnalyzer(null)}
           onOpenDesk={() =>

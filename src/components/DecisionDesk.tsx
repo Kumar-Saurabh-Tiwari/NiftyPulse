@@ -32,6 +32,7 @@ export function DecisionDesk({ activeSymbol, indices, stocks, onAnalyze }: Decis
     targetPrice: '',
     note: '',
     notifyByEmail: true,
+    notifyByPush: true,
   });
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -71,14 +72,14 @@ export function DecisionDesk({ activeSymbol, indices, stocks, onAnalyze }: Decis
 
     if (quotes.length === 0) return;
     const handle = window.setTimeout(() => {
-      api<{ triggered: PriceAlert[]; emailFailures: number }>('/api/alerts/check', {
+      api<{ triggered: PriceAlert[]; emailFailures: number; pushFailures: number }>('/api/alerts/check', {
         method: 'POST',
         body: JSON.stringify({ quotes }),
       })
         .then((result) => {
           if (result.triggered.length === 0) return;
           const alertsHit = result.triggered.map((alert) => `${alert.symbol} ${alert.condition} ${alert.targetPrice}`).join(', ');
-          setNotice(`${alertsHit}${result.emailFailures ? ` · ${result.emailFailures} email(s) could not be delivered` : ''}`);
+          setNotice(`${alertsHit}${result.emailFailures ? ` · ${result.emailFailures} email(s) could not be delivered` : ''}${result.pushFailures ? ` · ${result.pushFailures} browser notification(s) could not be delivered` : ''}`);
           return load();
         })
         .catch(() => {
@@ -157,6 +158,7 @@ export function DecisionDesk({ activeSymbol, indices, stocks, onAnalyze }: Decis
           targetPrice: Number(alertForm.targetPrice),
           note: alertForm.note,
           notifyByEmail: alertForm.notifyByEmail,
+          notifyByPush: alertForm.notifyByPush,
         }),
       });
       setAlertForm({ ...alertForm, targetPrice: '', note: '' });
@@ -270,7 +272,7 @@ export function DecisionDesk({ activeSymbol, indices, stocks, onAnalyze }: Decis
       <form onSubmit={saveAlert} className="glass-card mt-4 rounded-2xl p-4">
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
           <Bell className="h-4 w-4 text-violet-500" /> Price alerts
-          <span className="text-[10px] font-normal text-muted-foreground">Checked when the dashboard receives a fresh quote.</span>
+          <span className="text-[10px] font-normal text-muted-foreground">Live checks while open; background checks run every 5 minutes during NSE hours.</span>
         </div>
         <div className="grid gap-2 md:grid-cols-4">
           <input list="desk-symbols" value={alertForm.symbol} onChange={(event) => setAlertForm({ ...alertForm, symbol: event.target.value.toUpperCase() })} required className={fieldClass} />
@@ -290,6 +292,15 @@ export function DecisionDesk({ activeSymbol, indices, stocks, onAnalyze }: Decis
           />
           Email me when this alert is triggered
         </label>
+        <label className="ml-4 mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={alertForm.notifyByPush}
+            onChange={(event) => setAlertForm({ ...alertForm, notifyByPush: event.target.checked })}
+            className="h-4 w-4 accent-violet-600"
+          />
+          Send browser popup when triggered
+        </label>
         <div className="mt-3 flex flex-wrap gap-2">
           {alerts.map((alert) => (
             <span key={alert.id} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] ${alert.active ? 'border-violet-500/30' : 'border-border text-muted-foreground'}`}>
@@ -297,6 +308,8 @@ export function DecisionDesk({ activeSymbol, indices, stocks, onAnalyze }: Decis
               {alert.active ? '' : ' · hit'}
               {!alert.active && alert.notifyByEmail && alert.emailDeliveryStatus === 'sent' && <span className="text-emerald-600">· email sent</span>}
               {!alert.active && alert.notifyByEmail && alert.emailDeliveryStatus === 'failed' && <span className="text-rose-600">· email failed</span>}
+              {!alert.active && alert.notifyByPush && alert.pushDeliveryStatus === 'sent' && <span className="text-emerald-600">· browser alert sent</span>}
+              {!alert.active && alert.notifyByPush && ['failed', 'partial'].includes(alert.pushDeliveryStatus) && <span className="text-rose-600">· browser alert failed</span>}
               <button type="button" aria-label={`Remove ${alert.symbol} alert`} onClick={() => api(`/api/alerts/${alert.id}`, { method: 'DELETE' }).then(load).catch((caught) => setError(caught instanceof ApiError ? caught.message : 'Could not remove the alert.'))} className="text-muted-foreground">×</button>
             </span>
           ))}
