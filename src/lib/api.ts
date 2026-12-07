@@ -86,10 +86,18 @@ export interface PriceAlert {
   condition: 'above' | 'below';
   targetPrice: number;
   note: string;
+  notifyByEmail: boolean;
   active: boolean;
   triggeredAt: string | null;
   triggerPrice: number | null;
+  emailDeliveryStatus: 'pending' | 'sent' | 'failed' | 'skipped';
   createdAt: string;
+}
+
+export interface EmailPreferences {
+  priceAlerts: boolean;
+  marketDigest: boolean;
+  fundUpdates: boolean;
 }
 
 export interface AnalysisResult {

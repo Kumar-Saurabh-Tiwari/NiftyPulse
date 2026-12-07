@@ -9,6 +9,10 @@ interface AuthContextValue {
   closeAuth: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
+  requestLoginOtp: (email: string) => Promise<void>;
+  verifyLoginOtp: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
   updateName: (name: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
@@ -53,10 +57,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
-    const result = await api<{ user: AuthUser }>('/api/auth/register', {
+    await api('/api/auth/register', {
       method: 'POST',
       auth: false,
       body: JSON.stringify({ name, email, password }),
+    });
+  }, []);
+
+  const verifyEmail = useCallback(async (email: string, code: string) => {
+    const result = await api<{ user: AuthUser }>('/api/auth/verify-email', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ email, code }),
+    });
+    setUser(result.user);
+    setAuthOpen(false);
+  }, []);
+
+  const resendVerification = useCallback(async (email: string) => {
+    await api('/api/auth/resend-verification', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ email }),
+    });
+  }, []);
+
+  const requestLoginOtp = useCallback(async (email: string) => {
+    await api('/api/auth/request-otp', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ email }),
+    });
+  }, []);
+
+  const verifyLoginOtp = useCallback(async (email: string, code: string) => {
+    const result = await api<{ user: AuthUser }>('/api/auth/verify-otp', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ email, code }),
     });
     setUser(result.user);
     setAuthOpen(false);
@@ -100,11 +138,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       closeAuth: () => setAuthOpen(false),
       login,
       register,
+      verifyEmail,
+      resendVerification,
+      requestLoginOtp,
+      verifyLoginOtp,
       logout,
       updateName,
       changePassword,
     }),
-    [user, ready, authOpen, login, register, logout, updateName, changePassword]
+    [user, ready, authOpen, login, register, verifyEmail, resendVerification, requestLoginOtp, verifyLoginOtp, logout, updateName, changePassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

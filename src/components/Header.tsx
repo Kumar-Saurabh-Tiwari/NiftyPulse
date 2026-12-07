@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity,
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ApiError, type AuthUser } from '@/lib/api';
+import { api, ApiError, type AuthUser, type EmailPreferences } from '@/lib/api';
 import type { Theme } from '@/lib/types';
 
 interface HeaderProps {
@@ -261,7 +261,8 @@ export function Header({
                 </section>
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Alerts</p>
-                <ActionRow icon={<Bell className="h-4 w-4 text-violet-500" />} label="Price alerts" description="Checked while this dashboard is open" onClick={() => { setSettingsOpen(false); onOpenDesk(); }} />
+                <ActionRow icon={<Bell className="h-4 w-4 text-violet-500" />} label="Price alerts" description="Create price levels in your decision desk" onClick={() => { setSettingsOpen(false); onOpenDesk(); }} />
+                <EmailPreferencePanel user={user} onOpenAuth={onOpenAuth} />
                 </section>
                 <section className="space-y-2">
                 <p className="px-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Intelligence</p>
@@ -439,6 +440,119 @@ function ActionRow({
         <span className="block text-[10px] text-muted-foreground">{description}</span>
       </span>
     </button>
+  );
+}
+
+function EmailPreferencePanel({
+  user,
+  onOpenAuth,
+}: {
+  user: AuthUser | null;
+  onOpenAuth: () => void;
+}) {
+  const [preferences, setPreferences] = useState<EmailPreferences | null>(null);
+  const [emailConfigured, setEmailConfigured] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) {
+      setPreferences(null);
+      setError('');
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    api<{ preferences: EmailPreferences; emailConfigured: boolean }>('/api/notifications/preferences')
+      .then((result) => {
+        if (cancelled) return;
+        setPreferences(result.preferences);
+        setEmailConfigured(result.emailConfigured);
+      })
+      .catch((caught) => {
+        if (!cancelled) setError(caught instanceof ApiError ? caught.message : 'Could not load email settings.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const toggle = async (key: keyof EmailPreferences) => {
+    if (!preferences || saving) return;
+    const previous = preferences;
+    const next = { ...previous, [key]: !previous[key] };
+    setPreferences(next);
+    setSaving(true);
+    setError('');
+    try {
+      const result = await api<{ preferences: EmailPreferences }>('/api/notifications/preferences', {
+        method: 'PUT',
+        body: JSON.stringify(next),
+      });
+      setPreferences(result.preferences);
+    } catch (caught) {
+      setPreferences(previous);
+      setError(caught instanceof ApiError ? caught.message : 'Could not save email settings.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!user) {
+    return (
+      <button type="button" onClick={onOpenAuth} className="w-full rounded-xl border border-dashed border-border/70 px-3 py-3 text-left text-[11px] text-muted-foreground transition hover:border-emerald-500/30 hover:text-foreground">
+        Sign in to choose email alerts for price levels, market trends, and your pinned funds.
+      </button>
+    );
+  }
+
+  if (loading) {
+    return <p className="px-3 py-2 text-[10px] text-muted-foreground">Loading your email preferences…</p>;
+  }
+
+  if (!preferences) {
+    return <p role="alert" className="px-3 py-2 text-[10px] text-rose-600">{error || 'Email preferences could not be loaded.'}</p>;
+  }
+
+  return (
+    <div className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3">
+      <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">
+        Choose which NiftyPulse updates arrive by email. Market and fund updates are sent in the weekday close digest.
+      </p>
+      <SettingRow
+        icon={<Bell className="h-4 w-4 text-violet-500" />}
+        label="Price-trigger emails"
+        description="When a saved price level is crossed"
+        enabled={preferences.priceAlerts}
+        onToggle={() => void toggle('priceAlerts')}
+      />
+      <SettingRow
+        icon={<Activity className="h-4 w-4 text-emerald-500" />}
+        label="Market & watchlist digest"
+        description="Trending stocks and your watched symbols"
+        enabled={preferences.marketDigest}
+        onToggle={() => void toggle('marketDigest')}
+      />
+      <SettingRow
+        icon={<BriefcaseBusiness className="h-4 w-4 text-sky-500" />}
+        label="Pinned fund updates"
+        description="Latest NAV context for Your Funds"
+        enabled={preferences.fundUpdates}
+        onToggle={() => void toggle('fundUpdates')}
+      />
+      {!emailConfigured && (
+        <p role="alert" className="px-1 text-[10px] text-amber-700">
+          Email delivery is not configured on the backend.
+        </p>
+      )}
+      {error && <p role="alert" className="px-1 text-[10px] text-rose-600">{error}</p>}
+      {saving && <p role="status" className="px-1 text-[10px] text-muted-foreground">Saving…</p>}
+    </div>
   );
 }
 
