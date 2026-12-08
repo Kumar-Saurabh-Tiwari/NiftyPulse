@@ -44,15 +44,16 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Start the backend separately (see [backend setup](../NiftyPluse-Backend/README.md)).
-The Vite development server opens at `http://localhost:5173`, and the API
-defaults to `http://localhost:5000`.
+The Vite development server opens at `http://localhost:5173`. By default, it
+uses the deployed API at `https://niftypluse-backend.onrender.com`. To use a
+locally running backend, set `VITE_API_URL=http://localhost:5000` in `.env`
+(see [backend setup](../NiftyPluse-Backend/README.md)).
 
 ## Environment variables
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_API_URL` | Optional Express API base URL; defaults to `http://localhost:5000` |
+| `VITE_API_URL` | Express API base URL; use `https://niftypluse-backend.onrender.com` for the deployed API or `http://localhost:5000` for a local backend |
 | `VITE_YAHOO_API_BASE` | Optional Yahoo Finance proxy base; defaults to the Vite development proxy `/api/yahoo` |
 | `GNEWS_API_KEY` | Optional news key read by the development server; keep it server-only and do not rename it to `VITE_GNEWS_API_KEY` |
 

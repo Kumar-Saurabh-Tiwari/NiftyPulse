@@ -1,7 +1,9 @@
 const ACCESS_KEY = 'niftypulse-access';
 const REFRESH_KEY = 'niftypulse-refresh';
 
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+export const API_URL = (
+  import.meta.env.VITE_API_URL || 'https://niftypluse-backend.onrender.com'
+).replace(/\/$/, '');
 
 export function getAccessToken() {
   return localStorage.getItem(ACCESS_KEY);
